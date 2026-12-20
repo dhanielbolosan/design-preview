@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tomás Reyes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Keep display=block on web fonts: fallback-then-swap makes text jump on every refresh. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@600&family=Inter:wght@400;500;600&display=block">
+<script src="design-preview.js"></script>
+<style>
+/* ---- Tokens: dark navy is the default, light mirrors it ---- */
+:root {
+  --background: #f5f7fb;
+  --foreground: #112447;
+  --muted-foreground: #3d4f6e;
+  --muted-foreground-dim: #8592a8;
+  --card: #e8ecf3;
+  --border: #c3cbd8;
+  --input: #c3cbd8;
+  --accent: #6a7c9c;
+  --destructive: #b91c1c;
+  --success: #15803d;
+  --font-body: Inter, system-ui, sans-serif;
+  --font-heading: "IBM Plex Sans", Inter, sans-serif;
+  --ease-smooth: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --switch-duration: 0.3s;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #112447;
+  --foreground: #ffffff;
+  --muted-foreground: #cfd6e2;
+  --muted-foreground-dim: #6a7c9c;
+  --card: #1f314f;
+  --border: #6a7c9c;
+  --input: #6a7c9c;
+  --accent: #c4c4c4;
+  --destructive: #fca5a5;
+  --success: #86efac;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { background: var(--background); }
+
+body { min-height: 100dvh; color: var(--foreground); font: 16px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+
+h1, h2, h3 { font-weight: 600; }
+
+.site-name, .hero-title { font-family: var(--font-heading); letter-spacing: -0.02em; }
+
+a { color: inherit; text-decoration: none; }
+
+button { padding: 0; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+ul, ol { list-style: none; padding: 0; }
+
+:focus-visible { outline: 2px solid var(--muted-foreground); outline-offset: 2px; border-radius: 4px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- Layout ---- */
+.layout { display: grid; grid-template-columns: 192px minmax(0, 42rem); justify-content: center; gap: 64px; padding: 128px 24px; }
+
+.sidebar { position: sticky; top: 128px; align-self: start; display: flex; flex-direction: column; gap: 12px; }
+
+.site-name { font-weight: 600; }
+
+.site-name-short { display: none; }
+
+.nav-list { display: flex; flex-direction: column; gap: 8px; font-size: 0.875rem; line-height: 1.25rem; }
+
+.nav-link { color: var(--muted-foreground); transition: color 0.2s; }
+
+.nav-link:hover, .nav-link[aria-current] { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+
+.content { display: flex; flex-direction: column; gap: 32px; }
+
+.page-section { scroll-margin-top: 64px; }
+
+.section-heading { font-size: 1.125rem; line-height: 1.75rem; margin-bottom: 16px; }
+
+/* ---- Hero ---- */
+.hero { display: flex; align-items: center; gap: 16px; }
+
+.photo { position: relative; flex-shrink: 0; display: grid; place-items: center; width: 128px; height: 128px; overflow: hidden; border-radius: 999px; background: var(--card); color: var(--muted-foreground-dim); }
+
+.photo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.photo-initials { position: relative; color: var(--foreground); font: 600 1.875rem/2.25rem var(--font-heading); letter-spacing: -0.02em; }
+
+.hero-text { display: flex; flex-direction: column; gap: 8px; }
+
+.hero-title { font-size: 1.875rem; line-height: 2.25rem; }
+
+.bio { color: var(--muted-foreground); text-wrap: pretty; }
+
+.hero-links { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 16px; font-size: 0.875rem; line-height: 1.25rem; }
+
+.hero-links a { color: var(--muted-foreground); transition: color 0.2s; }
+
+.hero-links span { display: inline-flex; align-items: center; gap: 4px; border-bottom: 1px solid transparent; }
+
+.hero-links a:hover { color: var(--foreground); }
+
+.hero-links a:hover span { border-color: currentColor; }
+
+.hero-links svg { width: 16px; height: 16px; }
+
+/* ---- Timeline accordion ---- */
+.timeline { position: relative; display: grid; gap: 16px; }
+
+.timeline::before { content: ""; position: absolute; top: 8px; bottom: 8px; left: 3.5px; width: 1px; background: var(--border); }
+
+.timeline-entry { position: relative; padding-left: 24px; }
+
+.timeline-entry::before { content: ""; position: absolute; top: 8px; left: 0; width: 8px; height: 8px; border-radius: 999px; background: var(--accent); }
+
+.timeline-heading { display: grid; grid-template-columns: 1fr auto 16px; grid-template-areas: "title dates chevron" "detail detail detail"; align-items: center; column-gap: 8px; width: 100%; text-align: left; }
+
+.timeline-title { grid-area: title; font: inherit; font-weight: 500; }
+
+.timeline-heading .row-detail { grid-area: detail; }
+
+.timeline-heading .row-meta { grid-area: dates; }
+
+.timeline-chevron { grid-area: chevron; width: 16px; height: 16px; color: var(--muted-foreground); opacity: 0; transition: opacity 0.2s, rotate var(--switch-duration) var(--ease-smooth); }
+
+.timeline-heading:is(:hover, :focus-visible) .timeline-chevron { opacity: 1; }
+
+.timeline-entry[data-open] .timeline-chevron { opacity: 1; rotate: 180deg; }
+
+@media (hover: none) { .timeline-chevron { opacity: 1; } }
+
+.timeline-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--switch-duration) var(--ease-smooth), visibility var(--switch-duration); }
+
+.timeline-entry[data-open] .timeline-panel { grid-template-rows: 1fr; visibility: visible; }
+
+.timeline-panel > div { min-height: 0; overflow: hidden; }
+
+.timeline-description { padding-top: 8px; color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.25rem; }
+
+.row-title { font-weight: 500; }
+
+.row-detail { color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.25rem; }
+
+.row-meta { color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---- Skills marquee ---- */
+.marquee { display: grid; gap: 8px; overflow: hidden; mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent); }
+
+.marquee-row { display: flex; width: max-content; animation: marquee 50s linear infinite; }
+
+.marquee-row:nth-child(2) { animation-direction: reverse; }
+
+.marquee:hover .marquee-row { animation-play-state: paused; }
+
+@keyframes marquee { to { translate: -50% 0; } }
+
+.skill { display: inline-flex; align-items: center; gap: 8px; margin-right: 24px; font-size: 0.875rem; line-height: 1.25rem; white-space: nowrap; }
+
+.skill::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+
+/* ---- Projects ---- */
+.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+.project-card { display: flex; flex-direction: column; gap: 4px; transition: opacity 0.3s var(--ease-smooth); }
+
+.project-card:focus-visible { outline-offset: 8px; border-radius: 12px; }
+
+.project-grid:hover .project-card { opacity: 0.4; }
+
+.project-grid .project-card:hover { opacity: 1; }
+
+.project-card .thumbnail { margin-bottom: 8px; }
+
+.project-card-heading, .project-card-detail { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+
+.project-card-heading svg { width: 16px; height: 16px; flex-shrink: 0; align-self: center; color: var(--muted-foreground); }
+
+.thumbnail { display: block; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: 8px; background: var(--card); outline: 1px solid var(--border); outline-offset: -1px; color: var(--muted-foreground-dim); }
+
+.thumbnail svg { display: block; width: 100%; height: 100%; }
+
+.t-grid { fill: none; stroke: currentColor; stroke-width: 0.75; }
+
+.t-line { fill: none; stroke: var(--foreground); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+.t-fill { fill: var(--foreground); }
+
+.t-soft { fill: var(--foreground); opacity: 0.12; }
+
+/* ---- Contact ---- */
+.contact-form { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.full-width { grid-column: 1 / -1; }
+
+.field { width: 100%; height: 40px; padding: 0 16px; border: 1px solid var(--input); border-radius: 8px; background: var(--card); color: var(--foreground); font: inherit; transition: border-color 0.3s var(--ease-smooth); }
+
+.field:focus { outline: none; border-color: var(--muted-foreground); }
+
+.field[aria-invalid="true"] { border-color: var(--destructive); }
+
+.field::placeholder { color: var(--muted-foreground); }
+
+.field:disabled { opacity: 0.6; }
+
+textarea.field { display: block; height: 96px; padding: 8px 16px; resize: none; }
+
+.send { grid-column: 1 / -1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 40px; border-radius: 8px; background: var(--foreground); color: var(--background); font-weight: 500; transition: opacity 0.3s var(--ease-smooth); }
+
+.send:hover { opacity: 0.8; }
+
+.send:disabled { opacity: 0.5; cursor: default; }
+
+.send svg { width: 16px; height: 16px; }
+
+.spinner { display: none; animation: spin 1s linear infinite; }
+
+.send:disabled .spinner { display: block; }
+
+.send:disabled .send-icon { display: none; }
+
+@keyframes spin { to { rotate: 360deg; } }
+
+.status-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--switch-duration) var(--ease-smooth); }
+
+.status-reveal[data-shown] { grid-template-rows: 1fr; }
+
+.form-status { min-height: 0; color: var(--muted-foreground); opacity: 0; transition: opacity var(--switch-duration) var(--ease-smooth); }
+
+.status-reveal[data-shown] .form-status { opacity: 1; }
+
+.form-status span { display: block; padding-top: 16px; }
+
+.form-status[data-status="error"] { color: var(--destructive); }
+
+.form-status[data-status="sent"] { color: var(--success); }
+
+/* ---- Footer ---- */
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 32px; border-top: 1px solid var(--border); color: var(--muted-foreground); font-size: 0.875rem; line-height: 1.25rem; }
+
+.footer-links { display: flex; gap: 24px; }
+
+.footer-link { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+
+.footer-link::after { content: ""; position: absolute; inset-inline: 0; bottom: -4px; height: 2px; border-radius: 999px; background: var(--foreground); opacity: 0; scale: 0 1; transition: scale 0.3s var(--ease-smooth), opacity 0.3s var(--ease-smooth); }
+
+.footer-link:focus-visible::after { opacity: 1; scale: 1; }
+
+@media (hover: hover) { .footer-link:hover::after { opacity: 1; scale: 1; } }
+
+.footer-link svg { width: 20px; height: 20px; color: var(--muted-foreground); transition: color 0.3s var(--ease-smooth); }
+
+.footer-link:is(:hover, :focus-visible) svg { color: var(--foreground); }
+
+/* ---- Preview states ---- */
+:root:is([data-state="loading"], [data-state="error"]) :is(.photo, .thumbnail) > * { visibility: hidden; }
+
+:root[data-state="loading"] :is(.photo, .thumbnail) { background: linear-gradient(90deg, var(--card) 30%, var(--border) 50%, var(--card) 70%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+
+:root[data-state="error"] :is(.photo, .thumbnail) { background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238592a8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 8h.01'/%3E%3Cpath d='M7 3h11a3 3 0 0 1 3 3v11'/%3E%3Cpath d='M20.1 20.1A3 3 0 0 1 18 21H6a3 3 0 0 1-3-3V6c0-.8.3-1.6.9-2.1'/%3E%3Cpath d='m3 16 5-5c.9-.9 2.1-.9 3 0l5 5'/%3E%3Cpath d='M3 3l18 18'/%3E%3C/svg%3E") center / 32px no-repeat; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* ---- Tablet ---- */
+@media (max-width: 1023px) {
+  .layout { grid-template-columns: minmax(0, 42rem); padding: 0 24px 64px; gap: 32px; }
+
+  .sidebar { top: 0; z-index: 30; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 24px; margin-inline: -24px; padding: 16px 24px; background: var(--background); }
+
+  .nav-list { flex-direction: row; gap: 24px; }
+
+  .nav-link, .hero-links a { padding-block: 12px; margin-block: -12px; }
+
+  .page-section { scroll-margin-top: 72px; }
+
+  textarea.field { height: 128px; }
+}
+
+/* ---- Phone ---- */
+@media (max-width: 639px) {
+  .site-name-full { display: none; }
+
+  .site-name-short { display: inline; }
+
+  .layout { padding: 0 16px 64px; }
+
+  .sidebar { grid-template-columns: 1fr; gap: 12px; margin-inline: -16px; padding: 16px; }
+
+  .nav-list { justify-content: space-between; gap: 12px; }
+
+  .page-section { scroll-margin-top: 104px; }
+
+  .hero { align-items: flex-start; flex-direction: column; }
+
+  .hero-links { justify-content: space-between; gap: 8px; }
+
+  .timeline-heading { grid-template-columns: 1fr 16px; grid-template-areas: "title chevron" "detail detail" "dates dates"; }
+
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .footer { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --switch-duration: 0s; }
+
+  .spinner, :root[data-state="loading"] :is(.photo, .thumbnail) { animation: none; }
+
+  .marquee { mask-image: none; }
+
+  .marquee-row { flex-wrap: wrap; width: auto; row-gap: 8px; animation: none; }
+
+  .marquee-copy { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="layout" data-measure-root>
+  <aside class="sidebar">
+    <a class="site-name" href="#hero" aria-label="Tomás Reyes, back to top"><span class="site-name-full">Tomás Reyes</span><span class="site-name-short">TR</span></a>
+    <nav class="nav-list" aria-label="Sections">
+      <a class="nav-link" href="#experience">Experience</a>
+      <a class="nav-link" href="#education">Education</a>
+      <a class="nav-link" href="#skills">Skills</a>
+      <a class="nav-link" href="#projects">Projects</a>
+      <a class="nav-link" href="#contact">Contact</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <section id="hero" aria-label="Profile" style="scroll-margin-top: 128px">
+      <div class="hero">
+        <div class="photo" role="img" aria-label="Tomás Reyes">
+          <span class="photo-initials">TR</span>
+        </div>
+        <div class="hero-text">
+          <h1 class="hero-title">Tomás Reyes</h1>
+          <p class="bio">I build the forecasting systems that tell grid operators how much sun and wind they'll get tomorrow. Before I wrote software, I spent five years wading into Colorado rivers with a current meter, which is still where most of my instincts about messy data come from.</p>
+        </div>
+      </div>
+      <nav class="hero-links" aria-label="Links">
+        <a href="#contact"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="m3 7 9 6 9-6"/></svg>Email</span></a>
+        <a href="#"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/></svg>CV</span></a>
+        <a href="#"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg>GitHub</span></a>
+        <a href="#"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="M4 15l4-6 4 3 4-7 4 5"/></svg>Field notes</span></a>
+      </nav>
+    </section>
+
+    <section class="page-section" id="experience" aria-labelledby="experience-heading">
+      <h2 class="section-heading" id="experience-heading">Experience</h2>
+      <ol class="timeline" data-entries="experience"></ol>
+    </section>
+
+    <section class="page-section" id="education" aria-labelledby="education-heading">
+      <h2 class="section-heading" id="education-heading">Education</h2>
+      <ol class="timeline" data-entries="education"></ol>
+    </section>
+
+    <section class="page-section" id="skills" aria-labelledby="skills-heading">
+      <h2 class="section-heading" id="skills-heading">Toolbox</h2>
+      <div class="marquee"></div>
+    </section>
+
+    <section class="page-section" id="projects" aria-labelledby="projects-heading">
+      <h2 class="section-heading" id="projects-heading">Selected work</h2>
+      <ul class="project-grid"></ul>
+    </section>
+
+    <section class="page-section" id="contact" aria-labelledby="contact-heading">
+      <h2 class="section-heading" id="contact-heading">Working on something grid-shaped?</h2>
+      <form class="contact-form" novalidate>
+        <label><span class="sr-only">Name</span><input class="field" name="name" autocomplete="name" placeholder="Your name"></label>
+        <label><span class="sr-only">Email</span><input class="field" name="email" type="email" autocomplete="email" spellcheck="false" placeholder="Where I can reach you"></label>
+        <label class="full-width"><span class="sr-only">Message</span><textarea class="field" name="message" placeholder="A forecast that keeps missing, a pipeline that keeps breaking, or just hello"></textarea></label>
+        <button class="send" type="submit"><svg class="send-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14 21 3"/><path d="M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1L21 3"/></svg><svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9"/></svg><span class="send-label">Send</span></button>
+        <p class="sr-only form-announcer" role="status"></p>
+      </form>
+      <div class="status-reveal" aria-hidden="true"><p class="form-status"><span></span></p></div>
+    </section>
+
+    <footer class="footer">
+      <p>Tomás Reyes · Denver, on Cheyenne and Arapaho land</p>
+      <nav class="footer-links" aria-label="Elsewhere">
+        <a class="footer-link" href="#" aria-label="GitHub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/></svg></a>
+        <a class="footer-link" href="#" aria-label="RSS feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19h.01"/><path d="M4 4a16 16 0 0 1 16 16"/><path d="M4 11a9 9 0 0 1 9 9"/></svg></a>
+        <a class="footer-link" href="#contact" aria-label="Email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/><path d="m3 7 9 6 9-6"/></svg></a>
+      </nav>
+    </footer>
+  </main>
+</div>
+
+<script>
+const entryGroups = {
+  experience: [
+    { title: "Helio Grid Analytics", detail: "Staff Machine Learning Engineer", dates: "2023 - Now", description: "Lead a team of four on the day-ahead and intraday forecasts that three regional grid operators schedule against. Rebuilt the solar model around satellite cloud-motion features, which cut mean absolute error by 18% on overcast days, and own the pipeline that reruns every fifteen minutes whether or not the weather feed shows up." },
+    { title: "Front Range Power Cooperative", detail: "Data Engineer", dates: "2020 - 2023", description: "First data hire at a member-owned utility serving 140,000 meters. Turned a decade of SCADA historian exports into a warehouse people could actually query, and built the hourly carbon-intensity report the board now uses to decide when to buy from the spot market." },
+    { title: "Upper Basin Water Survey", detail: "Hydrologic Technician", dates: "2015 - 2020", description: "Ran discharge measurements at 30 stream gauges across the Western Slope, in every season. Taught myself Python to clean the sensor records I kept fixing by hand, and those scripts quietly became the team's quality-control pipeline." },
+  ],
+  education: [
+    { title: "Recurse Center", detail: "Self-directed programming retreat", dates: "Fall 2019", description: "Twelve weeks in New York spent learning Rust, reading the pandas source, and pairing with people far better than me. It is where I decided to switch careers rather than keep sneaking code into a field job." },
+    { title: "Colorado State University", detail: "Watershed Science, B.S.", dates: "2011 - 2015", description: "Senior thesis on how beetle-killed lodgepole forests change spring snowmelt timing, which was my first time fitting a model to data I had collected myself." },
+  ],
+};
+
+const skills = ["Python", "Rust", "SQL", "PyTorch", "LightGBM", "Polars", "xarray", "DuckDB", "PostgreSQL", "PostGIS", "dbt", "Dagster", "GDAL", "NetCDF", "Zarr", "Kubernetes", "Terraform", "Grafana", "Numerical weather models", "Probabilistic forecasting", "Time series", "Field instrumentation"];
+
+const heatCells = Array.from({ length: 36 }, (_, i) => {
+  const x = i % 6, y = Math.floor(i / 6);
+  const heat = Math.max(0.08, 1 - Math.hypot(x - 3.4, y - 2.2) / 4.2);
+  return `<rect class="t-fill" x="${12 + x * 16}" y="${12 + y * 16}" width="14" height="14" rx="2" opacity="${heat.toFixed(2)}"/>`;
+}).join("");
+
+const smokeDots = Array.from({ length: 60 }, (_, i) => {
+  const angle = i * 2.39996, radius = Math.sqrt(i) * 6.2;
+  return `<circle class="t-fill" cx="${(44 + Math.cos(angle) * radius * 1.3).toFixed(1)}" cy="${(64 + Math.sin(angle) * radius * 0.8).toFixed(1)}" r="${(2.6 - i / 30).toFixed(2)}" opacity="${(1 - i / 70).toFixed(2)}"/>`;
+}).join("");
+
+const projects = [
+  { name: "Gridcast", year: "2025", kind: "Helio Grid", art: `<path class="t-grid" d="M0 30h120M0 60h120M0 90h120"/><path class="t-soft" d="M0 88c18-4 30-32 52-38s34 18 68-8v22c-34 26-48 6-68 12S18 102 0 104z"/><path class="t-line" d="M0 96c18-4 30-32 52-36s34 18 68-8"/>` },
+  { name: "Snowline", year: "2023", kind: "Open source", art: `<g class="t-grid" transform="rotate(-18 60 60)"><ellipse cx="60" cy="60" rx="48" ry="34"/><ellipse cx="62" cy="58" rx="36" ry="25"/><ellipse cx="64" cy="57" rx="24" ry="16"/><ellipse cx="66" cy="56" rx="12" ry="8"/></g><circle class="t-fill" cx="66" cy="56" r="2.5"/>` },
+  { name: "Kilowatt Ledger", year: "2022", kind: "Front Range", art: `<path class="t-grid" d="M8 100h104"/>${[42, 58, 50, 70, 84, 62, 46, 38, 54, 74].map((h, i) => `<rect class="t-fill" x="${11 + i * 10}" y="${100 - h}" width="6" height="${h}" rx="1" opacity="${i === 4 ? 1 : 0.35}"/>`).join("")}` },
+  { name: "Heat Island Atlas", year: "2022", kind: "Volunteer", art: heatCells },
+  { name: "parquet-tide", year: "2024", kind: "Open source", art: `<g class="t-grid"><rect x="34" y="22" width="60" height="40" rx="4"/><rect x="28" y="40" width="60" height="40" rx="4"/></g><rect class="t-soft" x="22" y="58" width="60" height="40" rx="4"/><path class="t-line" d="M34 70h36M34 78h24M34 86h30"/>` },
+  { name: "Smoke Nowcast", year: "2021", kind: "Talk", art: smokeDots },
+];
+
+const CHEVRON = '<svg class="timeline-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
+
+for (const timeline of document.querySelectorAll(".timeline")) {
+  const group = timeline.dataset.entries;
+  timeline.innerHTML = entryGroups[group].map((entry, index) => `<li class="timeline-entry"><button class="timeline-heading" type="button" aria-expanded="false" aria-controls="${group}-${index}"><span class="timeline-title">${entry.title}</span><span class="row-detail">${entry.detail}</span><span class="row-meta">${entry.dates}</span>${CHEVRON}</button><div class="timeline-panel" id="${group}-${index}"><div><p class="timeline-description">${entry.description}</p></div></div></li>`).join("");
+}
+
+document.querySelector(".timeline-entry")?.toggleAttribute("data-open", true);
+document.querySelector(".timeline-heading")?.setAttribute("aria-expanded", "true");
+
+for (const heading of document.querySelectorAll(".timeline-heading")) {
+  heading.addEventListener("click", () => {
+    const clicked = heading.closest(".timeline-entry");
+    const opening = !clicked.hasAttribute("data-open");
+    for (const entry of clicked.parentElement.children) {
+      const open = entry === clicked && opening;
+      entry.toggleAttribute("data-open", open);
+      entry.querySelector(".timeline-heading").setAttribute("aria-expanded", open);
+    }
+  });
+}
+
+const half = Math.ceil(skills.length / 2);
+const skillRow = (list) => `<ul class="marquee-row">${list.map((s) => `<li class="skill">${s}</li>`).join("")}${list.map((s) => `<li class="skill marquee-copy" aria-hidden="true">${s}</li>`).join("")}</ul>`;
+document.querySelector(".marquee").innerHTML = skillRow(skills.slice(0, half)) + skillRow(skills.slice(half));
+
+document.querySelector(".project-grid").innerHTML = projects.map((project) => `<li><a class="project-card" href="#"><span class="thumbnail"><svg viewBox="0 0 120 120" aria-hidden="true">${project.art}</svg></span><span class="project-card-heading"><span class="row-title">${project.name}</span>${ARROW}</span><span class="project-card-detail"><span class="row-detail">${project.kind}</span><span class="row-meta">${project.year}</span></span></a></li>`).join("");
+
+/* ---- Nav highlight ---- */
+const navLinks = [...document.querySelectorAll(".nav-link")];
+function highlightCurrentSection() {
+  const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  const reached = navLinks.filter((link) => document.querySelector(link.hash).getBoundingClientRect().top <= innerHeight / 2);
+  const current = atBottom ? navLinks.at(-1) : reached.at(-1);
+  for (const link of navLinks) link.toggleAttribute("aria-current", link === current);
+}
+addEventListener("scroll", highlightCurrentSection, { passive: true });
+addEventListener("resize", highlightCurrentSection);
+highlightCurrentSection();
+
+/* ---- Contact form ---- */
+const form = document.querySelector(".contact-form");
+const fields = [...form.querySelectorAll("[name]")];
+const sendButton = form.querySelector(".send");
+const sendLabel = form.querySelector(".send-label");
+const formStatus = document.querySelector(".form-status");
+const announcer = form.querySelector(".form-announcer");
+const MESSAGES = {
+  sent: "Got it, thanks. I usually reply within two working days.",
+  error: "That didn't go through. Try again, or write to me directly.",
+};
+
+function showFormStatus(status, message = "") {
+  const sending = status === "sending";
+  sendButton.disabled = sending;
+  for (const field of fields) field.disabled = sending;
+  sendLabel.textContent = sending ? "Sending…" : "Send";
+  announcer.textContent = message;
+  formStatus.dataset.status = status;
+  formStatus.querySelector("span").textContent = message;
+  document.querySelector(".status-reveal").toggleAttribute("data-shown", Boolean(message) && !sending);
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const empty = fields.filter((field) => !field.value.trim());
+  for (const field of fields) field.setAttribute("aria-invalid", empty.includes(field));
+  if (empty.length) {
+    showFormStatus("error", `Still missing: ${empty.map((field) => field.name).join(", ")}.`);
+    empty[0].focus();
+    return;
+  }
+  showFormStatus("sent", MESSAGES.sent);
+});
+
+document.addEventListener("previewchange", (event) => {
+  const { state } = event.detail;
+  if (state === "loading") showFormStatus("sending", "Sending…");
+  else if (state === "error") showFormStatus("error", MESSAGES.error);
+  else if (state === "sent") showFormStatus("sent", MESSAGES.sent);
+  else showFormStatus("idle");
+});
+</script>
+</body>
+</html>

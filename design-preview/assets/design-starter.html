@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design</title>
+<!-- Keep display=block on web fonts: fallback-then-swap makes text jump on every refresh. -->
+<!-- <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=FAMILY:wght@400;600&display=block"> -->
+<script src="design-preview.js"></script>
+<style>
+/* ---- Project tokens: fill from the real app, or from the user ---- */
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --muted-foreground: #6b7280;
+  --card: #f4f4f5;
+  --border: #e4e4e7;
+  --destructive: #dc2626;
+  --success: #16a34a;
+  --font-body: system-ui, sans-serif;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #fafafa;
+  --muted-foreground: #a1a1aa;
+  --card: #18181b;
+  --border: #27272a;
+  --destructive: #f87171;
+  --success: #4ade80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { background: var(--background); }
+
+body { min-height: 100dvh; color: var(--foreground); font: 16px/1.5 var(--font-body); -webkit-font-smoothing: antialiased; }
+
+/* ---- Preview states: one rule set per state, per component ---- */
+:root[data-state="loading"] .skeleton-target { color: transparent; background: linear-gradient(90deg, var(--card) 30%, var(--border) 50%, var(--card) 70%) 0 0 / 200% 100%; animation: shimmer 1.3s linear infinite; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-state="loading"] .skeleton-target { animation: none; }
+}
+</style>
+</head>
+<body>
+<main>
+</main>
+<script>
+// Page behavior goes here. For states CSS cannot express alone, listen for:
+// document.addEventListener("previewchange", (event) => { event.detail.state ... });
+</script>
+</body>
+</html>

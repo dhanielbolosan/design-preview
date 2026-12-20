@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Preview</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body { background: #1a1c1e; color: #e7e9ea; font-family: system-ui, -apple-system, sans-serif; }
+
+.stage { position: absolute; inset: 0 0 72px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; }
+
+.device { position: relative; transform-origin: center; }
+
+.device iframe { display: block; border: 0; background: var(--screen-background); }
+
+.device.desktop { border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 40px 100px rgba(0, 0, 0, 0.55); }
+
+.browser-bar { height: 40px; display: flex; align-items: center; gap: 8px; padding: 0 16px; background: #2b2d30; }
+
+.browser-bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; }
+
+.browser-bar i:nth-child(2) { background: #febc2e; }
+
+.browser-bar i:nth-child(3) { background: #28c840; }
+
+.browser-bar span { margin: 0 auto; transform: translateX(-30px); padding: 4px 72px; border-radius: 8px; background: #1e2022; color: #a7abaf; font-size: 13px; }
+
+.status-bar, .island, .camera, .status-date { display: none; }
+
+.device:is(.phone, .tablet) .browser-bar { display: none; }
+
+.device.tablet { padding: 20px; border-radius: 40px; background: #0c0d0e; box-shadow: 0 0 0 2px #3a3c3f, 0 0 0 6px #1f2123, 0 40px 100px rgba(0, 0, 0, 0.6); }
+
+.device.tablet .camera { display: block; position: absolute; top: 7px; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: #1c1e21; box-shadow: inset 0 0 0 1px #2c2f33; transform: translateX(-50%); }
+
+.device.tablet .status-bar {
+  display: flex;
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 1;
+  height: 24px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-radius: 20px 20px 0 0;
+  background: var(--screen-background);
+  color: var(--status-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.device.tablet .status-date { display: inline; font-weight: 500; }
+
+.device.tablet .status-bar svg { height: 10px; }
+
+.device.tablet iframe { margin-top: 24px; border-radius: 0 0 20px 20px; }
+
+.device.phone { padding: 14px; border-radius: 62px; background: #0c0d0e; box-shadow: 0 0 0 2px #3a3c3f, 0 0 0 7px #1f2123, 0 40px 100px rgba(0, 0, 0, 0.6); }
+
+.device.phone .island { display: block; position: absolute; top: 26px; left: 50%; z-index: 2; width: 124px; height: 36px; border-radius: 20px; background: #000; transform: translateX(-50%); }
+
+.device.phone .status-bar {
+  display: flex;
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  z-index: 1;
+  height: 54px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 34px 0 46px;
+  border-radius: 48px 48px 0 0;
+  background: var(--screen-background);
+  color: var(--status-foreground);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.device.phone .status-bar svg { height: 12px; }
+
+.device.phone iframe { margin-top: 54px; border-radius: 0 0 48px 48px; }
+
+.controls {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(32, 34, 37, 0.9);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.controls button { position: relative; padding: 4px 0; border: 0; background: none; color: #8d9296; font: inherit; font-size: 14px; cursor: pointer; transition: color 0.15s; }
+
+.controls button:hover { color: #d6d9dc; }
+
+.controls button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: #fff; transform: scaleX(0); transition: transform 0.2s; }
+
+.controls button[aria-pressed="true"] { color: #fff; }
+
+.controls button[aria-pressed="true"]::after { transform: scaleX(1); }
+
+.controls button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 2px; }
+
+.separator { width: 1px; height: 16px; background: rgba(255, 255, 255, 0.16); }
+
+@media (prefers-reduced-motion: reduce) {
+  .controls button, .controls button::after { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device desktop">
+    <div class="browser-bar"><i></i><i></i><i></i><span class="url-label"></span></div>
+    <div class="island"></div>
+    <div class="camera"></div>
+    <div class="status-bar"><span>9:41<span class="status-date">&nbsp; Mon Dec 15</span></span><svg viewBox="0 0 64 12" fill="currentColor" aria-hidden="true"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="7" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/><rect x="38" y="1" width="22" height="10" rx="3" fill="none" stroke="currentColor"/><rect x="40" y="3" width="16" height="6" rx="1.5"/><rect x="61" y="4" width="2" height="4" rx="1"/></svg></div>
+    <iframe title="Design preview"></iframe>
+  </div>
+</div>
+
+<div class="controls" role="group" aria-label="Preview controls">
+  <button data-device="desktop" aria-pressed="true" title="1440 × 900">Desktop</button>
+  <button data-device="tablet" aria-pressed="false" title="820 × 1180">Tablet</button>
+  <button data-device="phone" aria-pressed="false" title="390 × 844">Phone</button>
+  <span class="separator"></span>
+  <button data-theme="light" aria-pressed="true">Light</button>
+  <button data-theme="dark" aria-pressed="false">Dark</button>
+  <span class="separator"></span>
+  <span class="state-buttons" style="display: contents"></span>
+  <span class="separator"></span>
+  <button data-measure aria-pressed="false" title="Show gaps and padding in px">Measure</button>
+</div>
+
+<script>
+// ---- Project config: the only part to edit per project ----
+const CONFIG = {
+  designFile: "src/landing.html",     // the design this preview shows, relative to this file
+  urlLabel: "quorum.so",           // text in the desktop browser bar
+  defaultTheme: "light",             // "light" or "dark"
+  // Colors of the phone status bar and the screen behind the page, per theme.
+  // Match the design's page background so the phone top blends into the page.
+  screen: {
+    light: { background: "#fbfbfd", foreground: "#0e1220" },
+    dark: { background: "#090b12", foreground: "#e8eaf0" },
+  },
+  // One toolbar button per state. "loaded" is the normal page; the design file
+  // receives every other name as <html data-state="name">. Add project states here.
+  states: [
+    { name: "loaded", label: "Loaded" },
+    { name: "loading", label: "Loading" },
+    { name: "error", label: "Error" },
+    { name: "signed-up", label: "Signed up", title: "Waitlist form after a successful signup" },
+  ],
+};
+// ------------------------------------------------------------
+
+const DEVICE_SIZES = {
+  desktop: { width: 1440, height: 900, frameWidth: 0, frameHeight: 40 },
+  tablet: { width: 820, height: 1156, frameWidth: 40, frameHeight: 64 },
+  phone: { width: 390, height: 790, frameWidth: 28, frameHeight: 82 },
+};
+const STAGE_MARGIN_PX = 48;
+
+const device = document.querySelector(".device");
+const frame = document.querySelector("iframe");
+const stage = document.querySelector(".stage");
+const measureButton = document.querySelector("[data-measure]");
+const pageFile = CONFIG.designFile;
+let deviceName = "desktop";
+let themeName = CONFIG.defaultTheme;
+let previewState = CONFIG.states[0].name;
+let isMeasuring = false;
+
+document.querySelector(".url-label").textContent = CONFIG.urlLabel;
+document.title = `${pageFile.split("/").pop()} · Preview`;
+for (const state of CONFIG.states) {
+  const button = document.createElement("button");
+  button.dataset.state = state.name;
+  button.textContent = state.label;
+  button.setAttribute("aria-pressed", state.name === previewState);
+  if (state.title) button.title = state.title;
+  document.querySelector(".state-buttons").append(button);
+}
+
+function pressOnly(attribute, value) {
+  for (const button of document.querySelectorAll(`[data-${attribute}]`)) button.setAttribute("aria-pressed", button.dataset[attribute] === value);
+}
+
+function fitDevice() {
+  const size = DEVICE_SIZES[deviceName];
+  const stageRect = stage.getBoundingClientRect();
+  const scale = Math.min(
+    1,
+    (stageRect.width - STAGE_MARGIN_PX) / (size.width + size.frameWidth),
+    (stageRect.height - STAGE_MARGIN_PX) / (size.height + size.frameHeight),
+  );
+  device.style.transform = `scale(${scale})`;
+}
+
+function showDevice(nextDeviceName) {
+  deviceName = nextDeviceName;
+  const size = DEVICE_SIZES[deviceName];
+  device.className = `device ${deviceName}`;
+  frame.style.width = `${size.width}px`;
+  frame.style.height = `${size.height}px`;
+  pressOnly("device", deviceName);
+  fitDevice();
+}
+
+function paintScreen() {
+  const colors = CONFIG.screen[themeName];
+  device.style.setProperty("--screen-background", colors.background);
+  device.style.setProperty("--status-foreground", colors.foreground);
+}
+
+// Only the hash changes after the first load, so the design gets a hashchange, not a reload.
+function updateFrameUrl() {
+  const hash = new URLSearchParams({ state: previewState, theme: themeName }).toString();
+  frame.src = `${pageFile}#${hash}${isMeasuring ? "&measure" : ""}`;
+}
+
+for (const button of document.querySelectorAll("[data-device]")) button.addEventListener("click", () => showDevice(button.dataset.device));
+for (const button of document.querySelectorAll("[data-theme]")) button.addEventListener("click", () => {
+  themeName = button.dataset.theme;
+  pressOnly("theme", themeName);
+  paintScreen();
+  updateFrameUrl();
+});
+for (const button of document.querySelectorAll("[data-state]")) button.addEventListener("click", () => {
+  previewState = button.dataset.state;
+  pressOnly("state", previewState);
+  updateFrameUrl();
+});
+measureButton.addEventListener("click", () => {
+  isMeasuring = !isMeasuring;
+  measureButton.setAttribute("aria-pressed", isMeasuring);
+  updateFrameUrl();
+});
+addEventListener("resize", fitDevice);
+
+// Size the iframe before giving it a src so the design never lays out at the wrong width.
+pressOnly("theme", themeName);
+paintScreen();
+showDevice("desktop");
+updateFrameUrl();
+</script>
+</body>
+</html>

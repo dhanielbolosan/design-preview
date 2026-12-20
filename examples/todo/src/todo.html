@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tasks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=block">
+<script src="design-preview.js"></script>
+<style>
+:root {
+  --background: #ffffff;
+  --foreground: #09090b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --ring: #a1a1aa;
+  --primary: #18181b;
+  --primary-foreground: #fafafa;
+  --destructive: #dc2626;
+  --skeleton: #f4f4f5;
+  --skeleton-shine: #e4e4e7;
+  --font-sans: Geist, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --muted: #18181b;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --ring: #52525b;
+  --primary: #fafafa;
+  --primary-foreground: #18181b;
+  --destructive: #f87171;
+  --skeleton: #18181b;
+  --skeleton-shine: #27272a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { background: var(--background); }
+
+body { min-height: 100dvh; color: var(--foreground); font: 14px/20px var(--font-sans); -webkit-font-smoothing: antialiased; }
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button { padding: 0; border: 0; background: none; cursor: pointer; }
+
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ---- Layout ---- */
+.app { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; }
+
+.sidebar { display: flex; flex-direction: column; gap: 24px; padding: 24px 16px; border-right: 1px solid var(--border); }
+
+.brand { display: flex; align-items: center; gap: 8px; padding: 0 8px; font-weight: 600; }
+
+.brand-mark { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 6px; background: var(--primary); color: var(--primary-foreground); }
+
+.brand-mark svg { width: 14px; height: 14px; }
+
+.nav { display: flex; flex-direction: column; gap: 4px; }
+
+.nav-label { padding: 0 8px 4px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+
+.nav-item { display: flex; align-items: center; justify-content: space-between; height: 36px; padding: 0 8px; border-radius: 6px; color: var(--muted-foreground); text-decoration: none; transition: background 0.15s, color 0.15s; }
+
+.nav-item:hover { background: var(--muted); color: var(--foreground); }
+
+.nav-item[aria-current="page"] { background: var(--muted); color: var(--foreground); font-weight: 500; }
+
+.nav-count { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--muted-foreground); }
+
+.list-dot { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 2px; background: var(--ring); }
+
+.main { display: flex; justify-content: center; padding: 48px 32px; }
+
+.panel { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 640px; }
+
+/* ---- Header ---- */
+.header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+
+.title { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+
+.subtitle { margin-top: 4px; color: var(--muted-foreground); }
+
+.progress { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; white-space: nowrap; }
+
+.progress-bar { width: 120px; height: 4px; border-radius: 999px; background: var(--muted); overflow: hidden; }
+
+.progress-bar span { display: block; height: 100%; border-radius: inherit; background: var(--foreground); transition: width 0.3s; }
+
+/* ---- Add task ---- */
+.add { display: flex; gap: 8px; }
+
+.add input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); transition: border-color 0.15s; }
+
+.add input::placeholder { color: var(--muted-foreground); }
+
+.add input:focus { outline: none; border-color: var(--ring); }
+
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-weight: 500; white-space: nowrap; transition: opacity 0.15s; }
+
+.button:hover { opacity: 0.9; }
+
+.button-outline { border: 1px solid var(--border); background: var(--background); color: var(--foreground); }
+
+.button-outline:hover { background: var(--muted); opacity: 1; }
+
+.button svg { width: 16px; height: 16px; }
+
+/* ---- Filters ---- */
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+.tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 8px; background: var(--muted); }
+
+.tab { height: 28px; padding: 0 12px; border-radius: 6px; color: var(--muted-foreground); font-weight: 500; transition: background 0.15s, color 0.15s; }
+
+.tab[aria-selected="true"] { background: var(--background); color: var(--foreground); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06); }
+
+.clear { color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+
+.clear:hover { color: var(--foreground); }
+
+/* ---- Task list ---- */
+.list { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+
+.task { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; border-top: 1px solid var(--border); }
+
+.task:first-child { border-top: 0; }
+
+.task:hover { background: color-mix(in srgb, var(--muted) 50%, transparent); }
+
+.check { appearance: none; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin: 0; border: 1px solid var(--ring); border-radius: 4px; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+
+.check:checked { border-color: var(--primary); background: var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E") center / 12px no-repeat; }
+
+:root[data-theme="dark"] .check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2318181b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5'/%3E%3C/svg%3E"); }
+
+.task-body { flex: 1; min-width: 0; text-align: left; }
+
+.task { cursor: pointer; }
+
+.task-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.15s; }
+
+.task.done .task-title { color: var(--muted-foreground); text-decoration: line-through; }
+
+.task-meta { display: flex; gap: 8px; margin-top: 2px; color: var(--muted-foreground); font-size: 12px; line-height: 16px; }
+
+.task-meta .overdue { color: var(--destructive); }
+
+.badge { flex: none; height: 20px; padding: 0 8px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted-foreground); font-size: 12px; line-height: 18px; }
+
+.delete { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--muted-foreground); opacity: 0; transition: opacity 0.15s, background 0.15s; }
+
+.task:hover .delete, .delete:focus-visible { opacity: 1; }
+
+.delete:hover { background: var(--muted); color: var(--foreground); }
+
+.delete svg { width: 16px; height: 16px; }
+
+/* ---- Task details panel ---- */
+.details { position: fixed; inset: 0 0 0 auto; width: 400px; max-width: 100%; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--border); background: var(--background); color: var(--foreground); }
+
+.details::backdrop { background: rgba(0, 0, 0, 0.4); }
+
+.details form { display: flex; flex-direction: column; height: 100%; }
+
+.details-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 24px; border-bottom: 1px solid var(--border); }
+
+.details-header h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+
+.close { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 6px; color: var(--muted-foreground); transition: background 0.15s; }
+
+.close:hover { background: var(--muted); color: var(--foreground); }
+
+.close svg { width: 16px; height: 16px; }
+
+.details-body { flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 24px; border: 0; overflow-y: auto; }
+
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.field label { font-weight: 500; }
+
+.field :is(input, select, textarea) { width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); transition: border-color 0.15s; }
+
+.field textarea { height: auto; min-height: 128px; padding: 8px 12px; resize: vertical; }
+
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--ring); }
+
+.field ::placeholder { color: var(--muted-foreground); }
+
+.details-body:disabled .field :is(input, select, textarea) { opacity: 0.5; cursor: not-allowed; }
+
+.details-footer { display: flex; flex-direction: column; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--border); }
+
+.details-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+.save-error { display: none; align-items: flex-start; gap: 8px; padding: 8px 12px; border: 1px solid color-mix(in srgb, var(--destructive) 40%, var(--border)); border-radius: 8px; background: color-mix(in srgb, var(--destructive) 8%, transparent); color: var(--destructive); }
+
+.save-error svg { flex: none; width: 16px; height: 16px; margin-top: 2px; }
+
+.spinner { display: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 999px; animation: spin 0.8s linear infinite; }
+
+.save-busy { display: none; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.toast { position: fixed; right: 24px; bottom: 24px; display: none; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 8px; background: var(--primary); color: var(--primary-foreground); font-weight: 500; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+
+.toast svg { width: 16px; height: 16px; }
+
+.toast.show { display: flex; }
+
+/* ---- Empty and error panels ---- */
+.notice { display: none; flex-direction: column; align-items: center; gap: 16px; padding: 48px 24px; border: 1px dashed var(--border); border-radius: 8px; text-align: center; }
+
+.notice-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; background: var(--muted); color: var(--muted-foreground); }
+
+.notice-icon svg { width: 20px; height: 20px; }
+
+.notice h2 { font-size: 16px; line-height: 24px; font-weight: 600; }
+
+.notice p { max-width: 320px; margin-top: 4px; color: var(--muted-foreground); }
+
+.notice-error { border-style: solid; border-color: color-mix(in srgb, var(--destructive) 40%, var(--border)); }
+
+.notice-error .notice-icon { background: color-mix(in srgb, var(--destructive) 12%, transparent); color: var(--destructive); }
+
+/* ---- Preview states ---- */
+/* Loading: the real rows stay in place, their text becomes same-size bars. */
+:root[data-state="loading"] :is(.task-title, .task-meta, .badge, .nav-count, .subtitle, .progress-text) {
+  color: transparent !important;
+  text-decoration: none !important;
+  border-color: transparent;
+  background: linear-gradient(90deg, var(--skeleton) 30%, var(--skeleton-shine) 50%, var(--skeleton) 70%) 0 0 / 200% 100%;
+  border-radius: 4px;
+  animation: shimmer 1.4s linear infinite;
+}
+
+:root[data-state="loading"] .task-meta > * { visibility: hidden; }
+
+:root[data-state="loading"] :is(.check, .delete, .progress-bar span) { visibility: hidden; }
+
+:root[data-state="loading"] :is(.add, .toolbar) { opacity: 0.5; pointer-events: none; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Saving: the details form is submitting. Fields are disabled by the fieldset (see script). */
+:root[data-state="saving"] .spinner, :root[data-state="saving"] .save-busy { display: inline-block; }
+
+:root[data-state="saving"] .save-idle { display: none; }
+
+:root[data-state="saving"] .details-save { opacity: 0.7; pointer-events: none; }
+
+/* Save error: the request failed, edits stay in the form. */
+:root[data-state="save-error"] .save-error { display: flex; }
+
+/* Saved: the panel closed and a confirmation toast shows. */
+:root[data-state="saved"] .toast { display: flex; }
+
+:root[data-state="loading"] .list { pointer-events: none; }
+
+/* Error: the list could not load. */
+:root[data-state="error"] :is(.list, .toolbar) { display: none; }
+
+:root[data-state="error"] .notice-error { display: flex; }
+
+:root[data-state="error"] :is(.add, .progress) { opacity: 0.5; pointer-events: none; }
+
+:root[data-state="error"] :is(.nav-count, .progress-text) { visibility: hidden; }
+
+/* Empty: a new account with no tasks yet. */
+:root[data-state="empty"] :is(.list, .toolbar, .progress) { display: none; }
+
+:root[data-state="empty"] .notice-empty { display: flex; }
+
+/* ---- Small screens ---- */
+.topbar { display: none; }
+
+@media (max-width: 1023px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+
+  .sidebar { display: none; }
+
+  .topbar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 24px; border-bottom: 1px solid var(--border); }
+
+  .main { padding: 32px 24px; }
+}
+
+@media (max-width: 639px) {
+  .topbar { padding: 0 16px; }
+
+  .main { padding: 24px 16px; }
+
+  .header { align-items: flex-start; flex-direction: column; gap: 12px; }
+
+  .progress { align-items: flex-start; }
+
+  .add .button span { display: none; }
+
+  .add .button { width: 40px; padding: 0; }
+
+  .task { min-height: 56px; padding: 8px 12px; }
+
+  .delete { opacity: 1; width: 44px; height: 44px; margin-right: -8px; }
+
+  .check { width: 20px; height: 20px; }
+
+  /* Details become a bottom sheet. */
+  .details { inset: auto 0 0 0; width: 100%; height: auto; max-height: calc(100dvh - 48px); border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; }
+
+  .details-header, .details-footer { padding: 12px 16px; }
+
+  .details-body { padding: 16px; }
+
+  .close { width: 44px; height: 44px; }
+
+  .field :is(input, select) { height: 44px; }
+
+  .details-actions .button { flex: 1; height: 44px; }
+
+  .toast { right: 16px; bottom: 16px; left: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-state="loading"] :is(.task-title, .task-meta, .badge, .nav-count, .subtitle, .progress-text) { animation: none; }
+
+  .spinner { animation-duration: 2.4s; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3L12.5 5"/></svg></span>Tasks</div>
+    <nav class="nav" aria-label="Views">
+      <a class="nav-item" href="#" aria-current="page">Today <span class="nav-count">6</span></a>
+      <a class="nav-item" href="#">Upcoming <span class="nav-count">11</span></a>
+      <a class="nav-item" href="#">Someday <span class="nav-count">4</span></a>
+      <a class="nav-item" href="#">Completed <span class="nav-count">38</span></a>
+    </nav>
+    <nav class="nav" aria-label="Lists">
+      <span class="nav-label">Lists</span>
+      <a class="nav-item" href="#"><span><span class="list-dot"></span>Work</span> <span class="nav-count">9</span></a>
+      <a class="nav-item" href="#"><span><span class="list-dot"></span>Personal</span> <span class="nav-count">5</span></a>
+      <a class="nav-item" href="#"><span><span class="list-dot"></span>Errands</span> <span class="nav-count">3</span></a>
+    </nav>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3L12.5 5"/></svg></span>Tasks</div>
+      <button class="button button-outline" type="button" style="height: 36px">Today</button>
+    </header>
+
+    <main class="main">
+      <div class="panel">
+        <div class="header">
+          <div>
+            <h1 class="title">Today</h1>
+            <p class="subtitle">Friday, December 19</p>
+          </div>
+          <div class="progress">
+            <span class="progress-text"><span class="done-count">2</span> of <span class="total-count">6</span> done</span>
+            <div class="progress-bar"><span style="width: 33%"></span></div>
+          </div>
+        </div>
+
+        <form class="add" autocomplete="off">
+          <input name="title" placeholder="Add a task" aria-label="New task">
+          <button class="button" type="submit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg><span>Add task</span></button>
+        </form>
+
+        <div class="toolbar">
+          <div class="tabs" role="tablist" aria-label="Filter tasks">
+            <button class="tab" role="tab" aria-selected="true" data-filter="all">All</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="active">Active</button>
+            <button class="tab" role="tab" aria-selected="false" data-filter="done">Done</button>
+          </div>
+          <button class="clear" type="button">Clear completed</button>
+        </div>
+
+        <ul class="list" role="list" style="padding: 0; list-style: none"></ul>
+
+        <div class="notice notice-empty">
+          <span class="notice-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="13" height="13" rx="3"/><path d="M7 10l2 2 4-4"/></svg></span>
+          <div>
+            <h2>Nothing planned for today</h2>
+            <p>Add your first task above, or pull something in from Upcoming.</p>
+          </div>
+          <button class="button button-outline" type="button">Open Upcoming</button>
+        </div>
+
+        <div class="notice notice-error" role="alert">
+          <span class="notice-icon"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6.5v4M10 13.5v.01"/></svg></span>
+          <div>
+            <h2>Couldn't load your tasks</h2>
+            <p>Your tasks are safe. Check your connection and try again.</p>
+          </div>
+          <button class="button button-outline" type="button">Try again</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<dialog class="details" aria-labelledby="details-title">
+  <form autocomplete="off">
+    <div class="details-header">
+      <h2 id="details-title">Task details</h2>
+      <button class="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>
+    </div>
+    <fieldset class="details-body">
+      <div class="field">
+        <label for="detail-title">Title</label>
+        <input id="detail-title" name="title" required>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="detail-due">Due date</label>
+          <input id="detail-due" name="due" type="date">
+        </div>
+        <div class="field">
+          <label for="detail-list">List</label>
+          <select id="detail-list" name="list">
+            <option>Work</option>
+            <option>Personal</option>
+            <option>Errands</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="detail-notes">Notes</label>
+        <textarea id="detail-notes" name="notes" rows="6" placeholder="Add details, links or context"></textarea>
+      </div>
+    </fieldset>
+    <div class="details-footer">
+      <p class="save-error" role="alert"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.01"/></svg>Couldn't save your changes. They're still here, so try again.</p>
+      <div class="details-actions">
+        <button class="button button-outline details-cancel" type="button">Cancel</button>
+        <button class="button details-save" type="submit"><span class="spinner"></span><span class="save-idle">Save changes</span><span class="save-busy">Saving…</span></button>
+      </div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" role="status"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3L12.5 5"/></svg>Task saved</div>
+
+<script>
+const TODAY = "2025-12-19";
+const tasks = [
+  { title: "Send the Q1 roadmap draft to Priya", list: "Work", due: TODAY, hint: "9:30 AM", notes: "Include the hiring plan and the revised launch dates from Monday's sync.", done: false },
+  { title: "Book dentist appointment", list: "Personal", due: "2025-12-17", notes: "", done: false },
+  { title: "Review pull request #482", list: "Work", due: TODAY, hint: "Before standup", notes: "", done: true },
+  { title: "Pick up dry cleaning", list: "Errands", due: TODAY, hint: "After 5 PM", notes: "Ticket is in the car.", done: false },
+  { title: "Write notes from the design critique", list: "Work", due: "", notes: "", done: true },
+  { title: "Call mom", list: "Personal", due: TODAY, hint: "Evening", notes: "", done: false },
+];
+
+function shortDate(iso) {
+  return new Date(`${iso}T00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+// Row meta line: overdue date in red, a future date, or today's time hint.
+function dueLabel(task) {
+  if (task.due && task.due < TODAY && !task.done) return { text: `Overdue · ${shortDate(task.due)}`, overdue: true };
+  if (task.due && task.due > TODAY) return { text: shortDate(task.due) };
+  return task.hint ? { text: task.hint } : null;
+}
+let filter = "all";
+
+const list = document.querySelector(".list");
+const deleteIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+
+function render() {
+  const visible = tasks.filter((task) => filter === "all" || (filter === "done") === task.done);
+  list.replaceChildren(...visible.map((task) => {
+    const meta = dueLabel(task);
+    const row = document.createElement("li");
+    row.className = `task${task.done ? " done" : ""}`;
+    row.innerHTML = `
+      <input class="check" type="checkbox" aria-label="Mark done" ${task.done ? "checked" : ""}>
+      <button class="task-body" type="button">
+        <div class="task-title"></div>
+        ${meta ? `<div class="task-meta"><span class="${meta.overdue ? "overdue" : ""}"></span></div>` : ""}
+      </button>
+      <span class="badge"></span>
+      <button class="delete" type="button" aria-label="Delete task">${deleteIcon}</button>`;
+    row.querySelector(".task-title").textContent = task.title;
+    if (meta) row.querySelector(".task-meta span").textContent = meta.text;
+    row.querySelector(".badge").textContent = task.list;
+    row.querySelector(".check").addEventListener("change", (event) => { task.done = event.target.checked; render(); });
+    row.querySelector(".delete").addEventListener("click", () => { tasks.splice(tasks.indexOf(task), 1); render(); });
+    row.addEventListener("click", (event) => { if (!event.target.closest(".check, .delete")) openDetails(task); });
+    return row;
+  }));
+
+  const doneCount = tasks.filter((task) => task.done).length;
+  document.querySelector(".done-count").textContent = doneCount;
+  document.querySelector(".total-count").textContent = tasks.length;
+  document.querySelector(".progress-bar span").style.width = `${tasks.length ? (doneCount / tasks.length) * 100 : 0}%`;
+}
+
+for (const tab of document.querySelectorAll(".tab")) tab.addEventListener("click", () => {
+  filter = tab.dataset.filter;
+  for (const other of document.querySelectorAll(".tab")) other.setAttribute("aria-selected", other === tab);
+  render();
+});
+
+document.querySelector(".add").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = event.target.elements.title;
+  if (!input.value.trim()) return input.focus();
+  tasks.unshift({ title: input.value.trim(), list: "Personal", meta: "", done: false });
+  input.value = "";
+  render();
+});
+
+document.querySelector(".clear").addEventListener("click", () => {
+  for (let index = tasks.length - 1; index >= 0; index--) if (tasks[index].done) tasks.splice(index, 1);
+  render();
+});
+
+/* ---- Task details ---- */
+const details = document.querySelector(".details");
+const detailsForm = details.querySelector("form");
+const toast = document.querySelector(".toast");
+let editing = null;
+
+function openDetails(task) {
+  editing = task;
+  const fields = detailsForm.elements;
+  fields.title.value = task.title;
+  fields.due.value = task.due;
+  fields.list.value = task.list;
+  fields.notes.value = task.notes;
+  if (!details.open) details.showModal();
+}
+
+detailsForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const fields = detailsForm.elements;
+  // ponytail: saves instantly; the Saving / Save failed / Saved toolbar states show the real request's moments.
+  if (fields.due.value !== editing.due) editing.hint = "";
+  Object.assign(editing, { title: fields.title.value.trim(), due: fields.due.value, list: fields.list.value, notes: fields.notes.value });
+  details.close();
+  render();
+  toast.classList.add("show");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => toast.classList.remove("show"), 3000);
+});
+
+details.querySelector(".details-cancel").addEventListener("click", () => details.close());
+details.querySelector(".close").addEventListener("click", () => details.close());
+details.addEventListener("click", (event) => { if (event.target === details) details.close(); });
+
+// Saving and Save failed show the panel open on the first task; other states close it.
+let shownState;
+document.addEventListener("previewchange", (event) => {
+  const { state } = event.detail;
+  if (state === shownState) return;
+  shownState = state;
+  details.querySelector(".details-body").disabled = state === "saving";
+  if (state === "saving" || state === "save-error") openDetails(tasks[0]);
+  else if (details.open) details.close();
+});
+
+render();
+</script>
+</body>
+</html>
