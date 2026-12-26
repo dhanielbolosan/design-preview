@@ -24,6 +24,7 @@
   const style = document.createElement("style");
   style.textContent = `
 :root:not([data-ready]) *, :root:not([data-ready]) *::before, :root:not([data-ready]) *::after { transition: none !important; }
+.dp-measure-layer, .dp-measure-focus, .dp-measure-tooltip { inset: auto; margin: 0; padding: 0; border: 0; background: none; overflow: visible; }
 .dp-measure-layer { position: absolute; left: 0; top: 0; overflow: hidden; pointer-events: none; z-index: 2147483645; }
 .dp-measure-layer i { position: absolute; display: block; }
 .dp-measure-layer .dp-padding { background: rgba(196, 43, 43, 0.18); outline: 1px dashed rgba(196, 43, 43, 0.6); outline-offset: -1px; }
@@ -37,7 +38,6 @@
 .dp-measure-tooltip-size { color: #4da3ff; }
 .dp-measure-tooltip-classes { display: flex; flex-wrap: wrap; gap: 4px; }
 .dp-measure-tooltip-classes span { padding: 0 4px; border-radius: 4px; background: #1f314f; }
-.dp-measure-focus[hidden], .dp-measure-tooltip[hidden] { display: none; }
 `;
   document.head.append(style);
 
@@ -90,15 +90,25 @@
     return isVisible(rect) && getComputedStyle(node).visibility !== "hidden" ? rect : null;
   }
 
+  // Popovers share the browser's top layer with modal dialogs, so the overlay draws above them.
+  function createOverlay(className) {
+    return Object.assign(document.createElement("div"), { className, popover: "manual" });
+  }
+
   function drawMeasurements() {
     document.querySelector(".dp-measure-layer")?.remove();
     if (!current.measure) return hideFocus();
 
-    const layer = document.createElement("div");
-    layer.className = "dp-measure-layer";
+    hideFocus();
+    const layer = createOverlay("dp-measure-layer");
     // Clip to the page as it is now, so labels near an edge never add scroll.
     layer.style.width = `${root.scrollWidth}px`;
     layer.style.height = `${root.scrollHeight}px`;
+    const [measuredRoot] = measuredRoots();
+    if (measuredRoot.matches("dialog, [aria-modal='true']")) {
+      const { left, top, right, bottom } = measuredRoot.getBoundingClientRect();
+      layer.style.clipPath = `polygon(${[[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => `${x + scrollX}px ${y + scrollY}px`).join(", ")})`;
+    }
     const labelledSpots = new Set();
 
     const mark = (className, box, pixels, labelX, labelY, labelClassName) => {
@@ -160,6 +170,7 @@
     }
 
     document.body.append(layer);
+    layer.showPopover();
   }
 
   // ---------- Hover tooltip with Tailwind classes ----------
@@ -240,7 +251,7 @@
   }
 
   function hideFocus() {
-    if (focusBox) focusBox.hidden = tooltip.hidden = true;
+    for (const overlay of [focusBox, tooltip]) if (overlay?.matches(":popover-open")) overlay.hidePopover();
   }
 
   function placeTooltip(rect) {
@@ -273,7 +284,7 @@
       tooltip.append(list);
     }
 
-    focusBox.hidden = tooltip.hidden = false;
+    for (const overlay of [focusBox, tooltip]) if (!overlay.matches(":popover-open")) overlay.showPopover();
     placeTooltip(rect);
   }
 
@@ -307,16 +318,19 @@
   });
 
   document.addEventListener("DOMContentLoaded", () => {
-    focusBox = Object.assign(document.createElement("div"), { className: "dp-measure-focus", hidden: true });
-    tooltip = Object.assign(document.createElement("div"), { className: "dp-measure-tooltip", hidden: true });
+    focusBox = createOverlay("dp-measure-focus");
+    tooltip = createOverlay("dp-measure-tooltip");
     document.body.append(focusBox, tooltip);
 
     document.addEventListener("pointermove", handleHover, { passive: true });
     root.addEventListener("pointerleave", hideFocus);
-    addEventListener("scroll", hideFocus, { passive: true, capture: true });
+    addEventListener("scroll", (event) => {
+      hideFocus();
+      if (current.measure && event.target !== document) redraw();
+    }, { passive: true, capture: true });
     addEventListener("resize", redraw);
     // Layout changes from interaction (accordions, dialogs) settle on these events.
-    for (const eventName of ["click", "transitionend", "animationend", "toggle"]) document.addEventListener(eventName, redraw, true);
+    for (const eventName of ["click", "transitionend", "animationend", "toggle"]) document.addEventListener(eventName, (event) => { if (!event.target.closest?.(OVERLAY_SELECTOR)) redraw(); }, true);
     document.fonts.ready.then(redraw);
 
     announce();
